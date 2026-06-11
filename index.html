@@ -1,0 +1,999 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>하이스타 카드뉴스 메이커</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --panel: #ffffff;
+      --ink: #111827;
+      --muted: #657080;
+      --line: #d9e0e7;
+      --accent: #28d7d2;
+      --navy: #071b2d;
+      --danger: #b42318;
+      --ok: #067647;
+      --shadow: 0 14px 35px rgba(15, 23, 42, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", sans-serif;
+    }
+
+    button,
+    textarea,
+    input {
+      font: inherit;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+    }
+
+    .topbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--navy), #0f405f);
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+      font-weight: 900;
+      letter-spacing: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.2;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .btn {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 9px 12px;
+      min-height: 38px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      border-color: #b9c5d2;
+      background: #f9fafb;
+    }
+
+    .btn.primary {
+      border-color: var(--navy);
+      background: var(--navy);
+      color: #fff;
+    }
+
+    .btn.primary:hover {
+      background: #0c2b44;
+    }
+
+    .btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    .layout {
+      width: min(1440px, 100%);
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: minmax(320px, 430px) 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel-head {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .panel-head h2 {
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .panel-body {
+      padding: 16px;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    .field label {
+      color: #344054;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 520px;
+      resize: vertical;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      background: #fbfcfd;
+      color: var(--ink);
+      line-height: 1.55;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      font-size: 13px;
+    }
+
+    textarea:focus,
+    input:focus {
+      outline: 2px solid rgba(40, 215, 210, 0.28);
+      border-color: var(--accent);
+    }
+
+    .logo-row {
+      margin-top: 14px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .file-input {
+      border: 1px dashed #b9c5d2;
+      border-radius: 8px;
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+      background: #fbfcfd;
+    }
+
+    .file-input input {
+      width: 100%;
+    }
+
+    .hint {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .status {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #f2f4f7;
+      color: #344054;
+      font-size: 13px;
+      line-height: 1.45;
+      min-height: 40px;
+    }
+
+    .status.ok {
+      background: #ecfdf3;
+      color: var(--ok);
+    }
+
+    .status.error {
+      background: #fef3f2;
+      color: var(--danger);
+    }
+
+    .preview-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .preview-title h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .preview-title p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .thumb {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      background: #e5e7eb;
+      display: block;
+    }
+
+    .card-footer {
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-top: 1px solid var(--line);
+    }
+
+    .card-footer strong {
+      font-size: 13px;
+    }
+
+    .small-btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 8px;
+      padding: 7px 9px;
+      cursor: pointer;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .small-btn:hover {
+      background: #f9fafb;
+    }
+
+    .empty {
+      border: 1px dashed #b9c5d2;
+      border-radius: 8px;
+      padding: 40px 20px;
+      background: #fff;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 1120px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      textarea {
+        min-height: 360px;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .topbar-inner {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .actions {
+        width: 100%;
+        justify-content: stretch;
+      }
+
+      .actions .btn {
+        flex: 1;
+        justify-content: center;
+      }
+
+      .layout {
+        padding: 12px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-mark">H</div>
+          <div>
+            <h1>하이스타 카드뉴스 메이커</h1>
+            <p>GPTs JSON을 붙여넣고 1080×1350 PNG를 페이지별로 출력합니다.</p>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn" id="sampleButton" type="button">샘플 불러오기</button>
+          <button class="btn" id="renderButton" type="button">미리보기 생성</button>
+          <button class="btn primary" id="downloadAllButton" type="button" disabled>전체 PNG 다운로드</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>JSON 입력</h2>
+        </div>
+        <div class="panel-body">
+          <div class="field">
+            <label for="jsonInput">GPTs가 만든 카드뉴스 JSON</label>
+            <textarea id="jsonInput" spellcheck="false" placeholder="여기에 GPTs가 생성한 JSON을 붙여넣으세요."></textarea>
+          </div>
+
+          <div class="logo-row">
+            <label class="file-input">
+              <strong>로고 PNG 선택</strong>
+              <input id="logoInput" type="file" accept="image/png,image/jpeg,image/webp">
+              <p class="hint">선택하면 모든 페이지 오른쪽 위에 원본 로고 파일을 오버레이합니다. 선택하지 않으면 H 로고 마크가 표시됩니다.</p>
+            </label>
+          </div>
+
+          <div class="status" id="status">JSON을 붙여넣고 미리보기를 생성하세요.</div>
+        </div>
+      </section>
+
+      <section>
+        <div class="preview-head">
+          <div class="preview-title">
+            <h2>페이지 미리보기</h2>
+            <p id="projectInfo">아직 생성된 카드뉴스가 없습니다.</p>
+          </div>
+        </div>
+        <div id="preview" class="empty">미리보기를 생성하면 1~6페이지가 여기에 표시됩니다.</div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const width = 1080;
+    const height = 1350;
+    const sampleJson = {
+      "project": {
+        "title": "태양광 관련주, 왜 다시 움직였을까?",
+        "topic": "태양광 관련주",
+        "target": "국내 주식/경제 콘텐츠를 보는 개인 투자자",
+        "goal": "저장, 공유, 블로그 방문 유도",
+        "format": "instagram_carousel",
+        "size": {
+          "width": 1080,
+          "height": 1350,
+          "ratio": "4:5"
+        },
+        "brand": {
+          "name": "하이스타",
+          "cta_text": "자세한 사항은 하이스타 블로그 방문"
+        },
+        "style": {
+          "background": "dark-navy-and-offwhite",
+          "accent_color": "#28D7D2",
+          "title_color": "#111111",
+          "body_color": "#4B5563",
+          "layout_mood": "investment report cardnews"
+        }
+      },
+      "slides": [
+        {
+          "page": 1,
+          "role": "cover",
+          "title": "태양광 관련주\\n왜 다시 움직였을까?",
+          "subtitle": "정책 기대감과 공급망 재편 이슈",
+          "body": "테마 상승 배경 요약",
+          "message": "정책과 공급망 이슈가 동시에 부각됐습니다.",
+          "visual": "solar panels at sunset",
+          "layout": "large headline cover",
+          "footer": "01 / 06"
+        },
+        {
+          "page": 2,
+          "role": "summary",
+          "title": "핵심은\\n정책 + 공급망",
+          "subtitle": "왜 지금 주목받나",
+          "body": "국내 재생에너지 정책 기대감\\n미국 태양광 공급망 재편\\n모듈 가격 흐름 변화",
+          "message": "단순 테마보다 정책과 실적 연결 여부가 중요합니다.",
+          "visual": "policy, globe, chart icons",
+          "layout": "stacked summary cards",
+          "footer": "02 / 06"
+        },
+        {
+          "page": 3,
+          "role": "data",
+          "title": "같이 언급된\\n관련 종목",
+          "subtitle": "종목별 사업 구조는 다릅니다",
+          "body": "SK이터닉스\\n다스코\\nHD현대에너지솔루션\\nLS ELECTRIC",
+          "message": "같은 테마라도 매출 구조와 수혜 강도는 다르게 봐야 합니다.",
+          "visual": "stock list cards",
+          "layout": "data focused card",
+          "footer": "03 / 06"
+        },
+        {
+          "page": 4,
+          "role": "market_logic",
+          "title": "시장이 본\\n3가지 포인트",
+          "subtitle": "기대감과 실적은 구분해야 합니다",
+          "body": "정책 기대감\\n모듈 가격 흐름\\n국내 사업 구조 개편",
+          "message": "뉴스보다 중요한 건 실제 수주와 실적 반영입니다.",
+          "visual": "three checkpoint cards",
+          "layout": "logic explanation card",
+          "footer": "04 / 06"
+        },
+        {
+          "page": 5,
+          "role": "checkpoints",
+          "title": "계속 봐야 할\\n체크포인트",
+          "subtitle": "단기 급등보다 확인할 것",
+          "body": "정책 발표 결과\\n실제 수주 규모\\n실적 반영 여부\\n단기 변동성",
+          "message": "기대감과 실적 사이의 시차를 꼭 확인해야 합니다.",
+          "visual": "checklist",
+          "layout": "checklist card",
+          "footer": "05 / 06"
+        },
+        {
+          "page": 6,
+          "role": "cta",
+          "title": "태양광 테마,\\n계속 봐야 할 포인트는?",
+          "subtitle": "핵심은 정책 결과와 실적 연결입니다.",
+          "body": "자세한 사항은 하이스타 블로그 방문",
+          "message": "저장해두고 정책·수주·실적을 함께 확인해보세요.",
+          "visual": "cta button",
+          "layout": "cta and risk notice card",
+          "cta": "자세한 사항은 하이스타 블로그 방문",
+          "disclaimer": "본 콘텐츠는 정보 제공 목적이며, 투자 권유나 추천이 아닙니다.",
+          "footer": "06 / 06"
+        }
+      ]
+    };
+
+    const jsonInput = document.getElementById("jsonInput");
+    const logoInput = document.getElementById("logoInput");
+    const statusEl = document.getElementById("status");
+    const previewEl = document.getElementById("preview");
+    const projectInfoEl = document.getElementById("projectInfo");
+    const renderButton = document.getElementById("renderButton");
+    const sampleButton = document.getElementById("sampleButton");
+    const downloadAllButton = document.getElementById("downloadAllButton");
+
+    let currentDocument = null;
+    let currentSvgs = [];
+    let logoDataUrl = "";
+
+    function escapeXml(value) {
+      return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function asText(value, fallback = "") {
+      return typeof value === "string" ? value : fallback;
+    }
+
+    function asNumber(value, fallback) {
+      return typeof value === "number" && Number.isFinite(value) ? value : fallback;
+    }
+
+    function normalizeDocument(input) {
+      if (!input || typeof input !== "object" || Array.isArray(input)) {
+        throw new Error("JSON 최상위 구조가 객체가 아닙니다.");
+      }
+      const project = input.project && typeof input.project === "object" ? input.project : {};
+      const style = project.style && typeof project.style === "object" ? project.style : {};
+      const slides = Array.isArray(input.slides) ? input.slides : [];
+      if (slides.length === 0) {
+        throw new Error("slides 배열이 비어 있습니다.");
+      }
+
+      return {
+        project: {
+          title: asText(project.title, "하이스타 카드뉴스"),
+          topic: asText(project.topic, asText(project.title, "투자 이슈")),
+          target: asText(project.target, "국내 주식/경제 콘텐츠를 보는 개인 투자자"),
+          goal: asText(project.goal, "저장, 공유, 블로그 방문 유도"),
+          style: {
+            accentColor: asText(style.accent_color, "#28D7D2"),
+            titleColor: asText(style.title_color, "#111111"),
+            bodyColor: asText(style.body_color, "#4B5563"),
+            background: asText(style.background, "dark-navy-and-offwhite"),
+            layoutMood: asText(style.layout_mood, "investment report cardnews")
+          }
+        },
+        slides: slides.slice(0, 6).map((slide, index) => {
+          const item = slide && typeof slide === "object" ? slide : {};
+          return {
+            page: asNumber(item.page, index + 1),
+            role: asText(item.role, index === 0 ? "cover" : index === 5 ? "cta" : "summary"),
+            title: asText(item.title, `슬라이드 ${index + 1}`),
+            subtitle: asText(item.subtitle),
+            body: asText(item.body),
+            message: asText(item.message),
+            visual: asText(item.visual),
+            layout: asText(item.layout),
+            footer: asText(item.footer, `${String(index + 1).padStart(2, "0")} / 06`),
+            cta: asText(item.cta),
+            disclaimer: asText(item.disclaimer)
+          };
+        })
+      };
+    }
+
+    function splitManualLines(value) {
+      return String(value ?? "")
+        .split(/\n|\\n/)
+        .map((line) => line.trim())
+        .filter(Boolean);
+    }
+
+    function wrapLine(value, maxChars) {
+      const words = String(value ?? "").trim().split(/\s+/).filter(Boolean);
+      const lines = [];
+      let current = "";
+      for (const word of words) {
+        const next = current ? `${current} ${word}` : word;
+        if ([...next].length > maxChars && current) {
+          lines.push(current);
+          current = word;
+        } else {
+          current = next;
+        }
+      }
+      if (current) lines.push(current);
+      if (lines.length === 0 && value) lines.push(String(value));
+      return lines;
+    }
+
+    function textLines(value, maxChars, maxLines) {
+      const manual = splitManualLines(value);
+      const wrapped = manual.flatMap((line) => wrapLine(line, maxChars));
+      return wrapped.slice(0, maxLines);
+    }
+
+    function textBlock(lines, x, y, options = {}) {
+      const size = options.size ?? 48;
+      const weight = options.weight ?? 700;
+      const fill = options.fill ?? "#111827";
+      const gap = options.gap ?? Math.round(size * 1.18);
+      const anchor = options.anchor ?? "start";
+      const opacity = options.opacity ?? 1;
+      return lines.map((line, index) => (
+        `<text x="${x}" y="${y + index * gap}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" opacity="${opacity}" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Arial, sans-serif">${escapeXml(line)}</text>`
+      )).join("");
+    }
+
+    function logoSvg(accent, dark = false) {
+      if (logoDataUrl) {
+        return `<image href="${escapeXml(logoDataUrl)}" x="902" y="54" width="118" height="118" preserveAspectRatio="xMidYMid meet" />`;
+      }
+      const bg = dark ? "rgba(255,255,255,0.12)" : "#ffffff";
+      const stroke = dark ? "rgba(255,255,255,0.35)" : "#d9e0e7";
+      const text = dark ? "#ffffff" : "#071B2D";
+      return `
+        <rect x="902" y="54" width="118" height="58" rx="14" fill="${bg}" stroke="${stroke}" />
+        <text x="961" y="92" text-anchor="middle" font-size="25" font-weight="900" fill="${text}" font-family="Arial, sans-serif">HISTAR</text>
+        <rect x="924" y="102" width="74" height="4" rx="2" fill="${accent}" />
+      `;
+    }
+
+    function renderAbstractPhoto(accent) {
+      return `
+        <defs>
+          <linearGradient id="coverBg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#08384c" />
+            <stop offset="0.48" stop-color="#586875" />
+            <stop offset="1" stop-color="#02070c" />
+          </linearGradient>
+          <radialGradient id="softGlow" cx="74%" cy="22%" r="62%">
+            <stop offset="0" stop-color="#ffffff" stop-opacity="0.45" />
+            <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
+          </radialGradient>
+          <filter id="blurShape">
+            <feGaussianBlur stdDeviation="12" />
+          </filter>
+        </defs>
+        <rect width="${width}" height="${height}" fill="url(#coverBg)" />
+        <rect width="${width}" height="${height}" fill="url(#softGlow)" />
+        <path d="M-60 1120 C 220 890, 340 760, 560 580 S 900 260, 1160 80" stroke="#ffffff" stroke-opacity="0.18" stroke-width="120" filter="url(#blurShape)" fill="none" />
+        <path d="M650 760 C760 620 880 530 1060 498 L1125 572 C982 650 870 742 760 890 Z" fill="#02070c" opacity="0.68" />
+        <circle cx="910" cy="625" r="100" fill="none" stroke="#05101a" stroke-width="34" opacity="0.8" />
+        <circle cx="222" cy="430" r="43" fill="${accent}" />
+        <rect x="170" y="394" width="95" height="62" rx="17" fill="${accent}" />
+        <circle cx="197" cy="425" r="6" fill="#266170" />
+        <circle cx="221" cy="425" r="6" fill="#266170" />
+        <circle cx="245" cy="425" r="6" fill="#266170" />
+        <path d="M183 453 L183 485 L223 453 Z" fill="${accent}" />
+        <rect width="${width}" height="${height}" fill="#000000" opacity="0.2" />
+      `;
+    }
+
+    function renderProgress(page, accent, dark = false) {
+      const y = 1264;
+      const total = 6;
+      const startX = 150;
+      const lineW = 780;
+      const gap = 14;
+      const itemW = (lineW - gap * (total - 1)) / total;
+      let output = "";
+      for (let i = 0; i < total; i += 1) {
+        output += `<rect x="${startX + i * (itemW + gap)}" y="${y}" width="${itemW}" height="6" rx="3" fill="${i < page ? accent : dark ? "rgba(255,255,255,0.38)" : "#cbd5e1"}" />`;
+      }
+      return output;
+    }
+
+    function renderCover(document, slide) {
+      const accent = document.project.style.accentColor;
+      const titleLines = textLines(slide.title, 10, 4);
+      const subtitleLines = textLines(slide.subtitle || slide.body, 22, 2);
+      const firstLines = titleLines.slice(0, -1);
+      const lastLine = titleLines.at(-1) || "";
+      return `
+        <svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+          ${renderAbstractPhoto(accent)}
+          ${logoSvg(accent, true)}
+          <rect x="150" y="872" width="70" height="8" rx="4" fill="${accent}" />
+          ${textBlock(firstLines, 150, 575, { size: 104, weight: 400, fill: "#ffffff", gap: 124 })}
+          ${lastLine ? textBlock([lastLine], 150, 575 + firstLines.length * 124, { size: 124, weight: 900, fill: accent, gap: 138 }) : ""}
+          ${textBlock(subtitleLines, 150, 1028, { size: 36, weight: 500, fill: "rgba(255,255,255,0.68)", gap: 50 })}
+          <text x="150" y="1188" font-size="26" font-weight="800" fill="#ffffff" opacity="0.82" font-family="Arial, sans-serif">@histar</text>
+          <line x1="385" y1="1180" x2="930" y2="1180" stroke="rgba(255,255,255,0.42)" stroke-width="2" />
+          ${renderProgress(slide.page, accent, true)}
+          <text x="930" y="1238" text-anchor="end" font-size="28" font-weight="700" fill="#ffffff" opacity="0.8" font-family="Arial, sans-serif">${escapeXml(slide.footer)}</text>
+        </svg>
+      `;
+    }
+
+    function renderSummary(document, slide) {
+      const accent = document.project.style.accentColor;
+      const title = textLines(slide.title, 10, 3);
+      const body = splitManualLines(slide.body).slice(0, 4);
+      return `
+        <svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+          <rect width="${width}" height="${height}" fill="#f2f3f4" />
+          ${logoSvg(accent)}
+          <rect x="150" y="136" width="256" height="52" rx="10" fill="${accent}" />
+          <text x="278" y="170" text-anchor="middle" font-size="24" font-weight="900" letter-spacing="5" fill="#ffffff" font-family="Arial, sans-serif">ISSUE ${String(slide.page - 1).padStart(2, "0")}</text>
+          ${textBlock(title, 150, 305, { size: 86, weight: 900, fill: "#000000", gap: 98 })}
+          <rect x="150" y="560" width="780" height="350" rx="4" fill="#17212b" />
+          <rect x="150" y="560" width="780" height="350" rx="4" fill="url(#ideaPattern)" opacity="0.2" />
+          <defs>
+            <pattern id="ideaPattern" width="145" height="70" patternUnits="userSpaceOnUse" patternTransform="rotate(-14)">
+              <text x="0" y="45" font-size="34" font-weight="900" fill="#ffffff" font-family="Arial, sans-serif">HISTAR</text>
+            </pattern>
+          </defs>
+          <text x="540" y="760" text-anchor="middle" font-size="88" font-weight="900" fill="#ffffff" font-family="Arial, sans-serif">IDEA!</text>
+          ${textBlock(body.length ? body : textLines(slide.message, 24, 3), 150, 1015, { size: 38, weight: 500, fill: "#6b7280", gap: 54 })}
+          <rect x="0" y="1334" width="1080" height="16" fill="${accent}" />
+          ${renderProgress(slide.page, accent)}
+          <text x="930" y="1238" text-anchor="end" font-size="26" font-weight="700" fill="#64748b" font-family="Arial, sans-serif">${escapeXml(slide.footer)}</text>
+        </svg>
+      `;
+    }
+
+    function renderData(document, slide) {
+      const accent = document.project.style.accentColor;
+      const title = textLines(slide.title, 10, 3);
+      const message = textLines(slide.message || slide.subtitle, 24, 3);
+      return `
+        <svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+          <rect width="${width}" height="${height}" fill="#f2f3f4" />
+          ${logoSvg(accent)}
+          <rect x="150" y="136" width="256" height="52" rx="10" fill="${accent}" />
+          <text x="278" y="170" text-anchor="middle" font-size="24" font-weight="900" letter-spacing="5" fill="#ffffff" font-family="Arial, sans-serif">POINT ${String(slide.page - 1).padStart(2, "0")}</text>
+          ${textBlock(title, 150, 270, { size: 78, weight: 900, fill: "#000000", gap: 92 })}
+          ${textBlock(message, 150, 525, { size: 38, weight: 500, fill: "#6b7280", gap: 54 })}
+          <rect x="0" y="720" width="238" height="315" fill="#27384a" />
+          <circle cx="122" cy="870" r="58" fill="none" stroke="${accent}" stroke-width="12" opacity="0.82" />
+          <rect x="258" y="705" width="560" height="520" fill="#27384a" />
+          <circle cx="538" cy="935" r="112" fill="none" stroke="${accent}" stroke-width="18" opacity="0.78" />
+          <line x1="430" y1="1065" x2="650" y2="790" stroke="#ffffff" stroke-width="10" opacity="0.7" />
+          <rect x="838" y="820" width="242" height="315" fill="#12385a" />
+          <text x="960" y="990" text-anchor="middle" font-size="30" font-weight="900" fill="#ffffff" font-family="Arial, sans-serif">DATA</text>
+          <rect x="0" y="1334" width="1080" height="16" fill="${accent}" />
+          ${renderProgress(slide.page, accent)}
+          <text x="930" y="1238" text-anchor="end" font-size="26" font-weight="700" fill="#64748b" font-family="Arial, sans-serif">${escapeXml(slide.footer)}</text>
+        </svg>
+      `;
+    }
+
+    function renderLogic(document, slide) {
+      const accent = document.project.style.accentColor;
+      const title = textLines(slide.title, 12, 2);
+      const items = splitManualLines(slide.body).slice(0, 2);
+      const fallback = ["안정감을 주는 균형미", "군더더기 없는 심플함"];
+      const cards = (items.length ? items : fallback).slice(0, 2);
+      return `
+        <svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+          <rect width="${width}" height="${height}" fill="#f2f3f4" />
+          ${logoSvg(accent)}
+          <rect x="150" y="136" width="256" height="52" rx="10" fill="${accent}" />
+          <text x="278" y="170" text-anchor="middle" font-size="24" font-weight="900" letter-spacing="5" fill="#ffffff" font-family="Arial, sans-serif">POINT ${String(slide.page - 1).padStart(2, "0")}</text>
+          ${textBlock(title, 150, 305, { size: 86, weight: 900, fill: "#000000", gap: 98 })}
+          ${cards.map((item, index) => {
+            const y = 585 + index * 405;
+            const sub = index === 0 ? slide.subtitle : slide.message;
+            return `
+              <rect x="150" y="${y}" width="780" height="310" fill="#ffffff" stroke="${accent}" stroke-width="2" />
+              <rect x="176" y="${y + 26}" width="346" height="258" fill="#243548" />
+              <path d="M210 ${y + 230} C 290 ${y + 130}, 390 ${y + 260}, 500 ${y + 100}" fill="none" stroke="${accent}" stroke-width="10" opacity="0.8" />
+              <circle cx="330" cy="${y + 155}" r="54" fill="none" stroke="#ffffff" stroke-width="12" opacity="0.7" />
+              ${textBlock(textLines(item, 8, 2), 562, y + 92, { size: 45, weight: 900, fill: "#000000", gap: 54 })}
+              <line x1="562" y1="${y + 160}" x2="884" y2="${y + 160}" stroke="${accent}" stroke-width="2" />
+              ${textBlock(textLines(sub, 15, 3), 562, y + 220, { size: 33, weight: 500, fill: "#6b7280", gap: 44 })}
+            `;
+          }).join("")}
+          <rect x="0" y="1334" width="1080" height="16" fill="${accent}" />
+          ${renderProgress(slide.page, accent)}
+          <text x="930" y="1238" text-anchor="end" font-size="26" font-weight="700" fill="#64748b" font-family="Arial, sans-serif">${escapeXml(slide.footer)}</text>
+        </svg>
+      `;
+    }
+
+    function renderChecklist(document, slide) {
+      const accent = document.project.style.accentColor;
+      const title = textLines(slide.title, 10, 3);
+      const items = splitManualLines(slide.body).slice(0, 5);
+      return `
+        <svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+          <rect width="${width}" height="${height}" fill="#f2f3f4" />
+          ${logoSvg(accent)}
+          <rect x="150" y="136" width="256" height="52" rx="10" fill="${accent}" />
+          <text x="278" y="170" text-anchor="middle" font-size="24" font-weight="900" letter-spacing="5" fill="#ffffff" font-family="Arial, sans-serif">CHECK ${String(slide.page - 1).padStart(2, "0")}</text>
+          ${textBlock(title, 150, 302, { size: 82, weight: 900, fill: "#000000", gap: 96 })}
+          <rect x="150" y="580" width="780" height="480" rx="8" fill="#ffffff" stroke="${accent}" stroke-width="2" />
+          ${items.map((item, index) => {
+            const y = 660 + index * 78;
+            return `
+              <circle cx="205" cy="${y - 12}" r="20" fill="${accent}" opacity="0.18" />
+              <path d="M194 ${y - 14} L204 ${y - 4} L220 ${y - 24}" fill="none" stroke="${accent}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+              ${textBlock(textLines(item, 19, 1), 250, y, { size: 38, weight: 800, fill: "#111827", gap: 44 })}
+            `;
+          }).join("")}
+          ${textBlock(textLines(slide.message, 28, 2), 150, 1136, { size: 34, weight: 600, fill: "#6b7280", gap: 46 })}
+          <rect x="0" y="1334" width="1080" height="16" fill="${accent}" />
+          ${renderProgress(slide.page, accent)}
+          <text x="930" y="1238" text-anchor="end" font-size="26" font-weight="700" fill="#64748b" font-family="Arial, sans-serif">${escapeXml(slide.footer)}</text>
+        </svg>
+      `;
+    }
+
+    function renderCta(document, slide) {
+      const accent = document.project.style.accentColor;
+      const titleLines = textLines(slide.title, 10, 4);
+      return `
+        <svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+          ${renderAbstractPhoto(accent)}
+          ${logoSvg(accent, true)}
+          ${textBlock(titleLines, 150, 510, { size: 92, weight: 900, fill: "#ffffff", gap: 108 })}
+          ${textBlock(textLines(slide.subtitle || slide.message, 24, 2), 150, 910, { size: 36, weight: 500, fill: "rgba(255,255,255,0.72)", gap: 50 })}
+          <rect x="150" y="1032" width="780" height="108" rx="54" fill="${accent}" />
+          <text x="540" y="1100" text-anchor="middle" font-size="38" font-weight="900" fill="#071B2D" font-family="Pretendard, Noto Sans KR, Malgun Gothic, Arial, sans-serif">${escapeXml(slide.cta || slide.body || "자세한 사항은 하이스타 블로그 방문")}</text>
+          ${textBlock(textLines(slide.disclaimer || "본 콘텐츠는 정보 제공 목적이며, 투자 권유나 추천이 아닙니다.", 31, 2), 150, 1208, { size: 24, weight: 500, fill: "rgba(255,255,255,0.66)", gap: 34 })}
+          ${renderProgress(slide.page, accent, true)}
+          <text x="930" y="1238" text-anchor="end" font-size="28" font-weight="700" fill="#ffffff" opacity="0.8" font-family="Arial, sans-serif">${escapeXml(slide.footer)}</text>
+        </svg>
+      `;
+    }
+
+    function renderSlide(document, slide, index) {
+      const role = slide.role.toLowerCase();
+      if (role.includes("cover") || index === 0) return renderCover(document, slide);
+      if (role.includes("summary")) return renderSummary(document, slide);
+      if (role.includes("data") || role.includes("stock")) return renderData(document, slide);
+      if (role.includes("logic") || role.includes("market")) return renderLogic(document, slide);
+      if (role.includes("check")) return renderChecklist(document, slide);
+      if (role.includes("cta") || index === 5) return renderCta(document, slide);
+      return renderSummary(document, slide);
+    }
+
+    function setStatus(message, type = "") {
+      statusEl.textContent = message;
+      statusEl.className = `status ${type}`.trim();
+    }
+
+    function fileSafeName(value) {
+      return String(value || "histar-cardnews")
+        .trim()
+        .replace(/[\\/:*?"<>|]+/g, "-")
+        .replace(/\s+/g, "-")
+        .slice(0, 60) || "histar-cardnews";
+    }
+
+    function svgToDataUrl(svg) {
+      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    }
+
+    async function svgToPngDataUrl(svg) {
+      const image = await new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error("이미지를 PNG로 변환하지 못했습니다."));
+        img.src = svgToDataUrl(svg);
+      });
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const context = canvas.getContext("2d");
+      if (!context) {
+        throw new Error("Canvas를 사용할 수 없습니다.");
+      }
+      context.drawImage(image, 0, 0, width, height);
+      return canvas.toDataURL("image/png");
+    }
+
+    function downloadDataUrl(dataUrl, filename) {
+      const link = document.createElement("a");
+      link.href = dataUrl;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    }
+
+    async function downloadOne(item) {
+      if (!currentDocument) return;
+      const dataUrl = await svgToPngDataUrl(item.svg);
+      const filename = `${fileSafeName(currentDocument.project.title)}-${String(item.page).padStart(2, "0")}.png`;
+      downloadDataUrl(dataUrl, filename);
+    }
+
+    async function downloadAll() {
+      if (!currentDocument || currentSvgs.length === 0) return;
+      downloadAllButton.disabled = true;
+      setStatus("PNG 다운로드를 시작합니다. 브라우저 다운로드 목록을 확인하세요.", "ok");
+      try {
+        for (const item of currentSvgs) {
+          await downloadOne(item);
+          await new Promise((resolve) => setTimeout(resolve, 180));
+        }
+      } catch (error) {
+        setStatus(error instanceof Error ? error.message : "다운로드 중 오류가 발생했습니다.", "error");
+      } finally {
+        downloadAllButton.disabled = false;
+      }
+    }
+
+    function render() {
+      try {
+        const parsed = normalizeDocument(JSON.parse(jsonInput.value));
+        currentDocument = parsed;
+        currentSvgs = parsed.slides.map((slide, index) => ({
+          page: slide.page,
+          svg: renderSlide(parsed, slide, index)
+        }));
+
+        previewEl.className = "grid";
+        previewEl.innerHTML = "";
+        currentSvgs.forEach((item) => {
+          const card = document.createElement("article");
+          card.className = "card";
+
+          const img = document.createElement("img");
+          img.className = "thumb";
+          img.alt = `${item.page}페이지 미리보기`;
+          img.src = svgToDataUrl(item.svg);
+
+          const footer = document.createElement("div");
+          footer.className = "card-footer";
+          footer.innerHTML = `<strong>${String(item.page).padStart(2, "0")}페이지</strong>`;
+
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "small-btn";
+          button.textContent = "PNG 다운로드";
+          button.addEventListener("click", () => downloadOne(item));
+
+          footer.appendChild(button);
+          card.appendChild(img);
+          card.appendChild(footer);
+          previewEl.appendChild(card);
+        });
+
+        projectInfoEl.textContent = `${parsed.project.title} · ${parsed.slides.length}페이지 · 1080×1350 PNG`;
+        downloadAllButton.disabled = false;
+        setStatus("미리보기를 생성했습니다. 페이지별 PNG 또는 전체 PNG 다운로드를 사용할 수 있습니다.", "ok");
+      } catch (error) {
+        currentDocument = null;
+        currentSvgs = [];
+        downloadAllButton.disabled = true;
+        previewEl.className = "empty";
+        previewEl.textContent = "JSON을 확인한 뒤 다시 미리보기를 생성하세요.";
+        projectInfoEl.textContent = "아직 생성된 카드뉴스가 없습니다.";
+        setStatus(error instanceof Error ? error.message : "JSON을 해석하지 못했습니다.", "error");
+      }
+    }
+
+    logoInput.addEventListener("change", () => {
+      const file = logoInput.files && logoInput.files[0];
+      if (!file) {
+        logoDataUrl = "";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        logoDataUrl = typeof reader.result === "string" ? reader.result : "";
+        setStatus("로고 파일을 반영했습니다. 미리보기를 다시 생성하면 모든 페이지에 적용됩니다.", "ok");
+      };
+      reader.onerror = () => setStatus("로고 파일을 읽지 못했습니다.", "error");
+      reader.readAsDataURL(file);
+    });
+
+    renderButton.addEventListener("click", render);
+    sampleButton.addEventListener("click", () => {
+      jsonInput.value = JSON.stringify(sampleJson, null, 2);
+      render();
+    });
+    downloadAllButton.addEventListener("click", downloadAll);
+
+    jsonInput.value = JSON.stringify(sampleJson, null, 2);
+    render();
+  </script>
+</body>
+</html>
